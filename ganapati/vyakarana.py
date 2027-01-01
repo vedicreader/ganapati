@@ -4,7 +4,7 @@
 __all__ = ['KRT', 'GRAM_EN', 'JOINS', 'RULES', 'vy', 'dhatu', 'stem', 'pada', 'norm', 'derive', 'derives', 'steps', 'made',
            'spec_lemma', 'spec_root', 'spec_words', 'sandhi_skeleton', 'align', 'join_rule', 'rules', 'join', 'samhita']
 
-# %% ../nbs/04_vyakarana.ipynb #0a409a571d33
+# %% #0a409a571d33
 import re
 from functools import cache
 from difflib import SequenceMatcher
@@ -14,14 +14,14 @@ from .lemma import to_slp1
 from .sanskrit import strip_vedic
 from .text import is_word
 
-# %% ../nbs/04_vyakarana.ipynb #cd7ae80537cf
+# %% #cd7ae80537cf
 @cache
 def vy():
     "Return the shared vidyut `Vyakarana`, which records each step of a derivation."
     from vidyut.prakriya import Vyakarana
     return Vyakarana(log_steps=True)
 
-# %% ../nbs/04_vyakarana.ipynb #b354ea88c21d
+# %% #b354ea88c21d
 def dhatu(f):
     "The vidyut `Dhatu` a dhātu field `upadeśa,gaṇa,antargaṇa,sanādi,prefixes` names: `BU,BvAdi` is bhū."
     from vidyut.prakriya import Dhatu, Gana, Antargana, Sanadi
@@ -30,7 +30,7 @@ def dhatu(f):
                       prefixes=px.split('+') if px else None, sanadi=[Sanadi.from_string(x) for x in sn.split('+')] if sn else None)
 _dhatu = dhatu
 
-# %% ../nbs/04_vyakarana.ipynb #73d50011
+# %% #73d50011
 _NOT_NYAP = frozenset('lakzmI tantrI tarI avI starI'.split())   # uṇādi feminines in -ī with no feminine suffix
 
 def stem(t, g):
@@ -38,7 +38,7 @@ def stem(t, g):
     from vidyut.prakriya import Pratipadika
     return Pratipadika.nyap(t) if g == 'strI' and len(t) > 2 and t[-1] in 'AI' and t not in _NOT_NYAP else Pratipadika.basic(t)
 
-# %% ../nbs/04_vyakarana.ipynb #2da978584793
+# %% #2da978584793
 def pada(spec):
     "Turn a spec into a vidyut `Pada`, or None if the spec cannot be read."
     from vidyut.prakriya import Pada, Pratipadika, Krt, Linga, Vibhakti, Vacana, Prayoga, Lakara, Purusha, DhatuPada
@@ -53,13 +53,13 @@ def pada(spec):
                                           dhatu_pada=dict(P=DhatuPada.Parasmaipada, A=DhatuPada.Atmanepada).get(f[6] if len(f) > 6 else ''))
     except (ValueError, IndexError, TypeError): return None
 
-# %% ../nbs/04_vyakarana.ipynb #2da0c33c03ab
+# %% #2da0c33c03ab
 def norm(slp):
     "Prepare an SLP1 form for comparison with a derivation by removing accents and marks and writing a final anusvāra as m."
     t = re.sub(r"[^A-Za-z']", '', slp or '').replace("'", '')
     return t[:-1] + 'm' if t.endswith('M') else t
 
-# %% ../nbs/04_vyakarana.ipynb #a5c77674242f
+# %% #a5c77674242f
 def derive(spec, surf=None):
     "Derive the word a spec names, returning the derivation that ends in `surf` (SLP1) when given, else the first, or None."
     if not (p := pada(spec)): return None
@@ -68,10 +68,10 @@ def derive(spec, surf=None):
     if surf is None: return ps[0] if ps else None
     return next((x for x in ps if norm(x.text) == norm(surf)), None)
 
-# %% ../nbs/04_vyakarana.ipynb #315f46a4e09e
+# %% #315f46a4e09e
 def derives(spec, surf): return derive(spec, surf) is not None
 
-# %% ../nbs/04_vyakarana.ipynb #b1d8e309ee99
+# %% #b1d8e309ee99
 def steps(p):
     "List a derivation's steps as `(source, rule, result)`, the source being `A` (Aṣṭādhyāyī), `D` (Dhātupāṭha), `U` (Uṇādipāṭha), `V` (vārttika) or another source's own name."
     src = {'azwADyAyI': 'A', 'DAtupAWaH': 'D', 'uRAdipAWaH': 'U', 'vArttikAH': 'V'}
@@ -83,20 +83,20 @@ def steps(p):
         seen.add(x[:2]); out.append(x)
     return out
 
-# %% ../nbs/04_vyakarana.ipynb #744aa1c4ef30
+# %% #744aa1c4ef30
 KRT = dict(kta='past participle', ktavatu='past active participle', ktvA='absolutive', lyap='absolutive', tumun='infinitive', Satf='present participle',
            SAnac='present middle participle', SAnan='present middle participle', kAnac='perfect middle participle', kvasu='perfect participle',
            tavya='gerundive', tavyat='gerundive', anIyar='gerundive', yat='gerundive', Ryat='gerundive', kyap='gerundive', kvip='root noun',
            tfc='agent noun', Rvul='agent noun', lyuw='action noun', GaY='action noun', ktin='action noun', ac='noun of action or agent', ka='noun of agent')
 
-# %% ../nbs/04_vyakarana.ipynb #0f1464204e77
+# %% #0f1464204e77
 GRAM_EN = {'puM': 'masculine', 'strI': 'feminine', 'napuMsaka': 'neuter', 'praTamA': 'nominative', 'dvitIyA': 'accusative', 'tftIyA': 'instrumental',
            'caturTI': 'dative', 'paYcamI': 'ablative', 'zazWI': 'genitive', 'saptamI': 'locative', 'samboDanam': 'vocative', 'eka': 'singular', 'dvi': 'dual',
            'bahu': 'plural', 'la~w': 'present', 'li~w': 'perfect', 'lu~w': 'periphrastic future', 'lf~w': 'future', 'le~w': 'subjunctive', 'lo~w': 'imperative',
            'la~N': 'imperfect', 'viDili~N': 'optative', 'ASIrli~N': 'benedictive', 'lu~N': 'aorist', 'lf~N': 'conditional', 'praTama': 'third person',
            'maDyama': 'second person', 'uttama': 'first person', 'kartari': 'active', 'karmaRi': 'passive', 'BAve': 'impersonal'}
 
-# %% ../nbs/04_vyakarana.ipynb #b87f15df22bf
+# %% #b87f15df22bf
 @cache
 def made(f, krt=''):
     "The stem vidyut builds from dhātu field `f`, alone or with kṛt `krt`, or an empty string when it cannot."
@@ -106,7 +106,7 @@ def made(f, krt=''):
     return ps[0].text if ps else ''
 _made = made
 
-# %% ../nbs/04_vyakarana.ipynb #682a254b7e91
+# %% #682a254b7e91
 def spec_lemma(spec):
     "Return the SLP1 headword a spec stands on: the stem, the indeclinable, a kṛt form's stem (`prApta`), or a verb's root with its prefixes (`pra+Ap`)."
     f = (spec or '').split('|')
@@ -114,7 +114,7 @@ def spec_lemma(spec):
     if f[0] in ('k', 'ka') and len(f) > 2: return made(f[1], f[2])
     return spec_root(spec) if f[0] == 't' else ''
 
-# %% ../nbs/04_vyakarana.ipynb #b0c8588a21a4
+# %% #b0c8588a21a4
 def spec_root(spec):
     "Return the root of a kṛt form or a verb with its prefixes (`pra+Ap`), or '' for a noun from a plain stem."
     f = (spec or '').split('|')
@@ -122,14 +122,14 @@ def spec_root(spec):
     aup, g, ag, sn, px = (f[1].split(',') + [''] * 5)[:5]
     return '+'.join([*filter(None, px.split('+')), made(','.join([aup, g, ag, sn, '']))])
 
-# %% ../nbs/04_vyakarana.ipynb #e9f5c772
+# %% #e9f5c772
 def _voice(spec, surf):
     "Name a finite verb's voice: 'middle' when only the ātmanepada endings reach `surf`, else 'active' (kartari covers both)."
     f = spec.split('|')
     if f[2] != 'kartari' or not surf or len(f) > 6: return GRAM_EN.get(f[2], f[2])
     return 'middle' if derives(spec + '|A', surf) and not derives(spec + '|P', surf) else 'active'
 
-# %% ../nbs/04_vyakarana.ipynb #5f87b7861bfe
+# %% #5f87b7861bfe
 def spec_words(spec, surf=None):
     "Describe a spec's grammar in English words: the kṛt suffix's meaning if there is one, then case, number and gender, or tense, person, number and voice."
     f = (spec or '').split('|')
@@ -141,14 +141,14 @@ def spec_words(spec, surf=None):
         case 't': return [*(GRAM_EN.get(x, x) for x in (f[3], f[4], f[5])), _voice(spec, surf) if len(f) > 5 else GRAM_EN.get(f[2], f[2])]
     return []
 
-# %% ../nbs/04_vyakarana.ipynb #fc79b67a6f16
+# %% #fc79b67a6f16
 def sandhi_skeleton(slp):
     "Reduce an SLP1 word to a form that survives sandhi: marks removed, a final s, r, H, m or M dropped, and long vowels made short."
     t = re.sub(r'[^A-Za-z]', '', slp)
     t = re.sub(r'[srHmM]$', '', t)
     return t.translate(str.maketrans('AIUFX', 'aiufx'))
 
-# %% ../nbs/04_vyakarana.ipynb #59728ec66b40
+# %% #59728ec66b40
 def align(tk, es):
     "Match a line's written tokens to its word-by-word entries in order, returning the list of entry positions each token takes."
     T = [sandhi_skeleton(to_slp1(strip_vedic(t))) if is_word(t) else '' for t in tk]
@@ -177,16 +177,16 @@ def align(tk, es):
         i, j = pi, pj
     return out
 
-# %% ../nbs/04_vyakarana.ipynb #7bd1d15fff6f
+# %% #7bd1d15fff6f
 _V = 'aAiIuUfFxXeEoO'
 
-# %% ../nbs/04_vyakarana.ipynb #79866013e26d
+# %% #79866013e26d
 _SAV = {'a': 'aA', 'A': 'aA', 'i': 'iI', 'I': 'iI', 'u': 'uU', 'U': 'uU', 'f': 'fFxX', 'F': 'fFxX', 'x': 'fFxX', 'X': 'fFxX'}
 
-# %% ../nbs/04_vyakarana.ipynb #3d026480b641
+# %% #3d026480b641
 _VOICED = set('gGjJqQdDbBNYRnmyrlvhaAiIuUfFxXeEoO')
 
-# %% ../nbs/04_vyakarana.ipynb #c1e94a68ecd9
+# %% #c1e94a68ecd9
 JOINS = {
     'dirgha': ('savarṇa dīrgha', '6.1.101', 'like vowels make one long vowel'),
     'guna': ('guṇa', '6.1.87', 'a or ā with i, u, ṛ makes e, o, ar'),
@@ -216,13 +216,13 @@ JOINS = {
     'none': ('no join', '', 'written apart'),
 }
 
-# %% ../nbs/04_vyakarana.ipynb #4b3f2720e37c
+# %% #4b3f2720e37c
 def _last(w): return re.sub(r"[^A-Za-z]", '', w)[-1:] if w else ''
 
-# %% ../nbs/04_vyakarana.ipynb #3f0ec9ef3572
+# %% #3f0ec9ef3572
 def _first(w): return re.sub(r"[^A-Za-z]", '', w)[:1] if w else ''
 
-# %% ../nbs/04_vyakarana.ipynb #d1dfd3180033
+# %% #d1dfd3180033
 def join_rule(left, right, written=''):
     "Name the sandhi between `left` and `right` (both SLP1, sandhi undone) as `(id, name, sūtra)` from `JOINS`, using the `written` form when given, or None if no class fits."
     L, R = re.sub(r"[^A-Za-z]", '', left or ''), re.sub(r"[^A-Za-z]", '', right or '')
@@ -260,13 +260,13 @@ def join_rule(left, right, written=''):
     if b == 'C' and a in 'aiufx': return out('cch')
     return None
 
-# %% ../nbs/04_vyakarana.ipynb #f6d4cee8
+# %% #f6d4cee8
 RULES = files('ganapati') / 'data' / 'vidyut_sandhi_rules.csv'
 
-# %% ../nbs/04_vyakarana.ipynb #0004f657
+# %% #0004f657
 _RFINAL = {'punaH': 'punar', 'antaH': 'antar', 'prAtaH': 'prAtar'}   # a visarga that stands for r, not s
 
-# %% ../nbs/04_vyakarana.ipynb #3ec37501
+# %% #3ec37501
 @cache
 def rules(p=None):
     "vidyut's joins from `p` (default `RULES`) as `{(left end, right first sound): result}`, a space in the result keeping the words apart."
@@ -276,7 +276,7 @@ def rules(p=None):
         if len(f) == 3 and f[0] and f[1]: out.setdefault((f[0], f[1]), f[2])
     return out
 
-# %% ../nbs/04_vyakarana.ipynb #f358426d
+# %% #f358426d
 def join(left, right):
     "Join `left` and `right` (SLP1, each as it stands alone) as `(left written, right written or None if they merge, class from join_rule or None)`."
     L, R = re.sub(r"[^A-Za-z']", '', left or ''), re.sub(r"[^A-Za-z']", '', right or '')
@@ -292,7 +292,7 @@ def join(left, right):
         return lw, rw, join_rule(_RFINAL.get(L, L), R, lw + (rw or ''))
     return L, R, None
 
-# %% ../nbs/04_vyakarana.ipynb #d052a163
+# %% #d052a163
 def samhita(ws):
     "Words in order (SLP1) as one saṃhitā line: `(line, [(k, class of the join between word k and k+1)])`, merged words written as one."
     if not ws: return '', []
