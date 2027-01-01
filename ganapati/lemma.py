@@ -5,7 +5,7 @@ __all__ = ['MW_URL', 'GLOSS_STOP', 'sanskrit_home', 'vidyut_data', 'to_slp1', 'f
            'mw_lexicon', 'gloss_facets', 'lemma_facets', 'etym_entries', 'etym_facets', 'source_meta', 'sanskrit_meta',
            'register_profiles', 'gloss_vocab', 'latin_frac', 'delatinize', 'fix_etym']
 
-# %% ../nbs/02_lemma.ipynb #90cb21f760cd
+# %% #90cb21f760cd
 import re, unicodedata
 from fastcore.all import AttrDict, L, Path, ifnone, patch, first
 from fastlite import Database
@@ -14,7 +14,7 @@ from .text import VerseChunker, ProseChunker, sanskrit_parse, is_sanskrit, line_
 from .text import _detag, _LINENUM, _IAST_DIAC, _is_vr_json, _has_sanskrit
 from .metre import Meter, metrical_text, verse_meta
 
-# %% ../nbs/02_lemma.ipynb #01a6fd0be60f
+# %% #01a6fd0be60f
 _VIDYUT_URL_NOTE = 'https://github.com/ambuda-org/vidyut'   # MIT
 MW_URL = 'https://raw.githubusercontent.com/sanskrit-lexicon/csl-orig/master/v02/mw/mw.txt'
 
@@ -213,7 +213,7 @@ def gloss_facets(text:str,          # chunk text
         if len(out) >= max_terms: break
     return {'gloss': ' '.join(list(out)[:max_terms])} if out else {}
 
-# %% ../nbs/02_lemma.ipynb #383425e4d803
+# %% #383425e4d803
 def lemma_facets(text:str,          # chunk text
                  nlp,               # a `vidyut_pipe()` (or any spaCy-shaped pipeline)
                  max_terms:int=96   # cap, so one chunk's metadata cannot outgrow its content
@@ -340,7 +340,7 @@ def by_meter(self:Database,
     return self.t[ifnone(prefix, '') + store](select=', '.join(cols), where=' AND '.join(wh),
                                               where_args=wa, limit=limit)
 
-# %% ../nbs/02_lemma.ipynb #b4a8c7b94f7f
+# %% #b4a8c7b94f7f
 def _sniff(text:str) -> bool:
     'Whether a shared extension (`.xml`, `.txt`, `.htm`) holds Sanskrit this module can read.'
     raw = (text or '')[:60000]
@@ -367,7 +367,7 @@ def register_profiles(nlp=None, mw:dict=None):
                              detect=lambda _t: False, kind='sanskrit', meta=meta))
 
 
-# %% ../nbs/02_lemma.ipynb #c44822a0
+# %% #c44822a0
 _EN_TOK  = re.compile(r"[A-Za-z']{2,}")
 _DEV_RUN = re.compile(r'[\u0900-\u097f][\u0900-\u097f\s]*')
 _SCHEMES = ('IAST', 'ITRANS', 'HK', 'Velthuis')

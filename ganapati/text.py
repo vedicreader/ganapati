@@ -5,12 +5,12 @@ __all__ = ['PUNCT', 'VERSE_TARGET', 'VERSE_MAX', 'TIME_RE', 'ETYM_RE', 'verse_sp
            'padas', 'chunk_verses', 'VerseChunker', 'ProseChunker', 'gretil_parse', 'tei_parse', 'time_marker',
            'line_times', 'line_etyms', 'vr_xml_parse', 'vr_json_parse', 'dcs_parse', 'is_sanskrit', 'sanskrit_parse']
 
-# %% ../nbs/00_text.ipynb #e1773a74bd79
+# %% #e1773a74bd79
 import re
 from fastcore.all import AttrDict, L, Path
 from .sanskrit import DANDA, DDANDA, CITE_RE, cite_parts, DEVANAGARI
 
-# %% ../nbs/00_text.ipynb #3e9c2e430d1e
+# %% #3e9c2e430d1e
 # A Devanagari verse number: `॥ १॥` or `॥ 12 ॥`
 _DEVNUM = re.compile(r'॥\s*([\d०-९]+)\s*॥')
 
@@ -73,7 +73,7 @@ def _atoms(seg:str, max_chars:int) -> L:
         else: atoms.append(p)
     return atoms
 
-# %% ../nbs/00_text.ipynb #6e86a87e
+# %% #6e86a87e
 PUNCT = frozenset('।॥|.,;:!?"\'()-–—')
 _VMARK = re.compile(r'(?:[।॥]+\s*([०-९\d]+[०-९\d.]*)\s*[।॥]+|॥+\s*([०-९\d]+[०-९\d.]*)(?=[ \t]*(?:\n|$)))')   # `॥ १८ ॥`, `।। 1.1 ।।`; or `॥७` left open at a line end (AV 2.36.7) — a double daṇḍa only, since `४। १` after a marker is a paryāya count
 _UVACA = re.compile(r'^([^।]{0,22}?(?:उ|ु)वाच)(?![\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963]|[\u0915-\u0939\u0958-\u095f]\u094d(?![\u0915-\u0939\u0958-\u095f]))\s*(?=\S)')   # `धृतराष्ट्र उवाच` glued to the first pāda, also with no space (`अर्जुन उवाचएवं`); a sign or a word-final halant after `वाच` (प्रत्युवाचाह, वाचं, वाचम्) means the word goes on
@@ -107,7 +107,7 @@ def padas(verse:str,    # one verse, on one line or several, with or without its
     end = f' {DDANDA} {deva_num(num)} {DDANDA}' if num is not None else f' {DDANDA}'
     return out + L(f'{p} {DANDA}' if i < len(ps) - 1 else f'{p}{end}' for i, p in enumerate(ps))
 
-# %% ../nbs/00_text.ipynb #03165cf2a26c
+# %% #03165cf2a26c
 VERSE_TARGET, VERSE_MAX = 300, 900
 
 def _width(parts) -> int:
@@ -178,7 +178,7 @@ class ProseChunker(VerseChunker):
     def __init__(self, target:int=700, max_chars:int=1400, pack_cited:bool=True):
         super().__init__(target, max_chars, pack_cited)
 
-# %% ../nbs/00_text.ipynb #5969c11c102f
+# %% #5969c11c102f
 _GRETIL_END = re.compile(r'COPYRIGHT AND TERMS OF USAGE AS FOR SOURCE FILE\.|'
                          r'For further information see:\s*\n\s*http\S+', re.I)
 

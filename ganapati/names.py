@@ -3,14 +3,14 @@
 # %% auto #0
 __all__ = ['EPITHETS', 'TERMS', 'name_key', 'name_variants', 'epithets', 'canonical', 'terms', 'term_gloss']
 
-# %% ../nbs/03_names.ipynb #eba29790e148
+# %% #eba29790e148
 import re
 from functools import lru_cache
 from fastcore.all import L
 from .sanskrit import fold_token, DEVANAGARI
 from .metre import deva2iast
 
-# %% ../nbs/03_names.ipynb #ebfd30438141
+# %% #ebfd30438141
 _ASP = re.compile(r'([bcdgjkpt])h')
 
 @lru_cache(maxsize=1 << 15)
@@ -22,7 +22,7 @@ def name_key(s:str) -> str:
     s = s.replace('sh', 's').replace('w', 'v').replace('ee', 'i').replace('oo', 'u')
     return re.sub(r'(.)\1+', r'\1', re.sub('[^a-z]', '', _ASP.sub(r'\1', s)))
 
-# %% ../nbs/03_names.ipynb #74e7cdb2bea7
+# %% #74e7cdb2bea7
 def _vowel1(a, b):
     if abs(len(a) - len(b)) != 1: return False
     if len(a) > len(b): a, b = b, a
@@ -39,7 +39,7 @@ def name_variants(key:str,       # a `name_key`, or any key in the same form as 
     if len(key) >= min_len: got |= {p for p in pool if p[:1] == key[:1] and _vowel1(key, p)}
     return got
 
-# %% ../nbs/03_names.ipynb #96823108b87a
+# %% #96823108b87a
 EPITHETS = """
 viṣṇu nārāyaṇa hari | raṅganātha raṅganāthar perumāḷ śrīnivāsa veṅkaṭeśa veṅkaṭeśvara veṅkaṭaramaṇa bālājī govindarāja padmanābha trivikrama jagannātha vaikuṇṭhanātha lakṣmīpati śrīdhara mukunda acyuta mādhava
 kṛṣṇa | keśava govinda mādhava vāsudeva madhusūdana janārdana hṛṣīkeśa acyuta gopāla mukunda murāri pārthasārathi devakīnandana yogeśvara giridhārī muralīdhara kanhaiyā
@@ -83,7 +83,7 @@ def _one_way(groups):
 
 _EPI, _CAN = _one_way(_groups(EPITHETS))
 
-# %% ../nbs/03_names.ipynb #6116acd44185
+# %% #6116acd44185
 def epithets() -> dict:
     'Return the map from each epithet\'s `name_key` to the canonical names a translation writes, such as `ranganata` to Viṣṇu, Nārāyaṇa and Hari.'
     return dict(_EPI)
@@ -101,7 +101,7 @@ def canonical(name:str) -> tuple:
         if (r := _EPI.get(k) or _CAN.get(k)): return r
     return ()
 
-# %% ../nbs/03_names.ipynb #1d52fce73ef1
+# %% #1d52fce73ef1
 TERMS = """
 pramāṇa: means of knowledge, proof
 pratyakṣa: perception

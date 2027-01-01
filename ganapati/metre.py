@@ -6,14 +6,14 @@ __all__ = ['GANAS', 'METERS', 'VRTTA_EXTRA', 'MATRA_METERS', 'CATURMATRA', 'ARDH
            'detect_matra_meter', 'detect_ardhasama', 'detect_meter', 'match_pada', 'group_verses', 'mora_rate',
            'timing_check', 'guru_laghu_ratio', 'verse_units', 'verse_meta', 'meter_name']
 
-# %% ../nbs/01_metre.ipynb #e0ab60d2a614
+# %% #e0ab60d2a614
 import re, unicodedata
 from enum import Enum
 from fastcore.all import AttrDict, L
 from .sanskrit import strip_vedic, CITE_RE, DEVANAGARI, DEVA_DIGITS, VIRAMA
 from .text import verse_spans, line_times
 
-# %% ../nbs/01_metre.ipynb #49c88ea21c92
+# %% #49c88ea21c92
 _IV = {'अ':'a','आ':'ā','इ':'i','ई':'ī','उ':'u','ऊ':'ū','ऋ':'ṛ','ॠ':'ṝ','ऌ':'ḷ','ॡ':'ḹ',
        'ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऍ':'e','ऎ':'e','ऑ':'o','ऒ':'o'}
 _MV = {'ा':'ā','ि':'i','ी':'ī','ु':'u','ू':'ū','ृ':'ṛ','ॄ':'ṝ','ॢ':'ḷ','ॣ':'ḹ',
@@ -45,7 +45,7 @@ def deva2iast(s:str) -> str:
         out.append(ch); i += 1
     return ''.join(out)
 
-# %% ../nbs/01_metre.ipynb #d3f40ec940e3
+# %% #d3f40ec940e3
 _VOW2 = ('ai', 'au')
 _VOW1 = frozenset('aāiīuūṛṝḷḹeo')
 _LONG = frozenset(('ā','ī','ū','ṝ','ḹ','e','o','ai','au'))    # `e` and `o` are always long
@@ -101,7 +101,7 @@ def mora_weights(text:str) -> L:
     'Return the syllables as `(syllable, mātrās)` pairs, 2 for a heavy syllable and 1 for a light one.'
     return L((s, 2 if h else 1) for s, h in syllables(text))
 
-# %% ../nbs/01_metre.ipynb #d0714e23c6f0
+# %% #d0714e23c6f0
 GANAS = {'ya':'lgg', 'ma':'ggg', 'ta':'ggl', 'ra':'glg',
          'ja':'lgl', 'bha':'gll', 'na':'lll', 'sa':'llg',
          'ga':'g',   'la':'l'}
@@ -196,13 +196,13 @@ def metrical_text(s:str) -> str:
     'Remove the citations, verse numbers, headings, gloss lines and bracketed notes that are printed with a verse but not scanned.'
     return _NOSCAN.sub(' ', _BARENUM.sub(' ', CITE_RE.sub(' ', s or '')))
 
-# %% ../nbs/01_metre.ipynb #3905c6cf
+# %% #3905c6cf
 def _meter_member(name:str) -> str:
     'The ASCII enum member for a Sanskrit metre name.'
     out = ''.join(c for c in unicodedata.normalize('NFKD', name) if c.isascii() and c.isalnum()).upper()
     return 'UPASTHITAA' if name == 'upasthitā' else out
 
-# %% ../nbs/01_metre.ipynb #d56c9fac85e8
+# %% #d56c9fac85e8
 _G, _S = 'gana', 'syl'
 _PURVA  = [(_G,4)]*7 + [(_S,0)]                     # 30 morae
 _UTTARA = [(_G,4)]*5 + [(_G,1), (_G,4), (_S,0)]     # 27 morae — the 6th gaṇa shrinks to one laghu
@@ -228,12 +228,12 @@ _METER_NAMES = [*_PAT, *_MIXED, 'anuṣṭubh', *ARDHASAMA, *MATRA_METERS]
 Meter = Enum('Meter', {_meter_member(n): n for n in _METER_NAMES}, type=str, module=__name__)
 Meter.__doc__ = 'Sanskrit metre names with ASCII identifiers and traditional string values.'
 
-# %% ../nbs/01_metre.ipynb #cb7c5b85
+# %% #cb7c5b85
 def matras(text:str) -> int:
     'Count the mātrās of a string: one for each light syllable and two for each heavy one.'
     return sum(2 if h else 1 for _, h in syllables(text))
 
-# %% ../nbs/01_metre.ipynb #96ca6147
+# %% #96ca6147
 def _fit_half(w, slots):
     "Fill one half's ladder of gaṇas from a list of weights; the gaṇa patterns, or None."
     i, pats = 0, []
@@ -250,14 +250,14 @@ def _fit_half(w, slots):
         pats.append(pat); i = j
     return pats if i == len(w) else None
 
-# %% ../nbs/01_metre.ipynb #3dba989f
+# %% #3dba989f
 def _half_ok(pats, slots) -> bool:
     'The two gaṇa constraints that separate an āryā from any other 57 morae.'
     if any(pats[i] == 'lgl' for i in (0, 2, 4, 6) if i < len(pats)): return False
     six = pats[5] if len(pats) > 5 else ''
     return six == 'l' if slots[5][1] == 1 else six in ('lgl', 'llll')
 
-# %% ../nbs/01_metre.ipynb #738fad17
+# %% #738fad17
 def detect_matra_meter(text:str, weights:list=None):
     'Find the āryā-family metre of a verse as `AttrDict(name, halves, ganas, matras)`, or None if none fits.'
     w = weights if weights is not None else [h for _, h in syllables(metrical_text(text))]
@@ -274,7 +274,7 @@ def detect_matra_meter(text:str, weights:list=None):
                                 ganas=' '.join(p1) + ' | ' + ' '.join(p2))
     return None
 
-# %% ../nbs/01_metre.ipynb #c5b93c98
+# %% #c5b93c98
 def detect_ardhasama(text:str, weights:list=None):
     'Find the ardhasamavṛtta of a verse, whose odd and even pādas differ, as `AttrDict(name, padas, ganas)`, or None.'
     w = weights if weights is not None else [h for _, h in syllables(metrical_text(text))]
@@ -315,7 +315,7 @@ def detect_meter(text:str):
     return AttrDict(name=None, variant=None, syllables=n, per_pada=q, halves=None, scan=sc, matras=mt,
                     ganas=' '.join(ganas(sc[:q][:-1] + 'g')) if q else '')
 
-# %% ../nbs/01_metre.ipynb #557b7af5f428
+# %% #557b7af5f428
 _GL = frozenset('gl')
 
 def _weights(pada:str) -> list:
@@ -352,7 +352,7 @@ def group_verses(lines,             # the lines of a source, or one string of th
     return best
 
 
-# %% ../nbs/01_metre.ipynb #e55b668be445
+# %% #e55b668be445
 TIMING_TOL = 0.35
 
 def _rates(ts) -> list:
@@ -388,7 +388,7 @@ def guru_laghu_ratio(texts) -> float:
     return dg / dl if dl > 0 else None
 
 
-# %% ../nbs/01_metre.ipynb #cfd4c57780c3
+# %% #cfd4c57780c3
 PADA_RANGE = (4, 26)
 
 def verse_units(text:str) -> L:
@@ -413,7 +413,7 @@ def verse_meta(text:str) -> dict:
         if len(rs) > 2 and any(abs(r - med) / med > TIMING_TOL for _, r in rs): out['timing'] = 'off'
     return out
 
-# %% ../nbs/01_metre.ipynb #ac3075b4
+# %% #ac3075b4
 def meter_name(text:str) -> str:
     "Return the name of the metre one verse scans as, or `''`, without ever raising an exception."
     try: m = detect_meter(text)

@@ -32,7 +32,7 @@ dev = [
     "aksharamukha>=2.3",
     "litesearch>=0.1.61",
     "ipykernel>=7.3.0",
-    "nbdev>=3.3.4",
+    "fastship>=0.1.56; python_version >= '3.11'",
     "notebook>=7.6.1",
     "vidyut>=0.4.0",
 ]
@@ -41,14 +41,11 @@ dev = [
 Repository = "https://github.com/vedicreader/ganapati"
 Documentation = "https://vedicreader.github.io/ganapati/"
 
-[project.entry-points.nbdev]
-ganapati = "ganapati._modidx:d"
-
 [project.entry-points."litesearch.profiles"]
 ganapati = "ganapati.lemma:register_profiles"
 
-[tool.nbdev]
-
+[project.entry-points.fastship]
+ganapati = "ganapati._modidx:d"
 [tool.hatch.build.targets.wheel]
 packages = ["ganapati"]
 
@@ -59,5 +56,15 @@ include = ["/ganapati", "/README.md", "/pyproject.toml"]
 path = "ganapati/__init__.py"
 
 # CI and the docs build install `.[dev]`; the group points at the extra so `uv sync` keeps working.
+
+[tool.fastship]
+ship-path = "nbs"
+math = "dollars"
+title = "ganapati"
+site-url = "https://vedicreader.github.io/ganapati"
+description = "Sanskrit philology for a search index: metre, verse chunking, citations, lemmas and glosses"
+open-graph = true
+twitter-card = true
+toc = true
 [dependency-groups]
 dev = ["ganapati[dev]"]
